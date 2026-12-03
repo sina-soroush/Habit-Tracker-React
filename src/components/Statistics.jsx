@@ -1,107 +1,105 @@
 import Card from './UI/Card'
 import StreakCounter from './StreakCounter'
+import AnimatedNumber from './UI/AnimatedNumber'
+import Icon from './UI/Icon'
 import { isCompletedToday, getCompletionRate } from '../utils/habitHelpers'
 import './Statistics.css'
 
-function Statistics({ habits }) {
+function Statistics({ habits, today }) {
+  const rates = habits.map(habit => ({ habit, rate: getCompletionRate(habit, 30, today) }))
   const totalHabits = habits.length
-  const completedToday = habits.filter(h => isCompletedToday(h)).length
-  const completionPercentage = totalHabits > 0 
-    ? Math.round((completedToday / totalHabits) * 100) 
+  const completedToday = habits.filter(habit => isCompletedToday(habit, today)).length
+  const todayPercentage = totalHabits > 0 ? Math.round((completedToday / totalHabits) * 100) : 0
+  const averageRate = totalHabits > 0
+    ? Math.round(rates.reduce((sum, { rate }) => sum + rate, 0) / totalHabits)
     : 0
-  
-  const avgCompletionRate = totalHabits > 0
-    ? Math.round(
-        habits.reduce((sum, h) => sum + getCompletionRate(h, 30), 0) / totalHabits
-      )
-    : 0
-  
-  const mostConsistent = habits.length > 0
-    ? habits.reduce((best, habit) => {
-        const rate = getCompletionRate(habit, 30)
-        return rate > getCompletionRate(best, 30) ? habit : best
-      }, habits[0])
-    : null
-  
+  const mostConsistent = rates.reduce((best, entry) => (!best || entry.rate > best.rate ? entry : best), null)
+
+  const overview = [
+    { icon: 'listChecks', color: '#6d5dfc', value: <AnimatedNumber value={totalHabits} />, label: 'Total habits' },
+    { icon: 'circleCheck', color: '#10b981', value: <><AnimatedNumber value={completedToday} />/{totalHabits}</>, label: 'Done today' },
+    { icon: 'target', color: '#f97316', value: <><AnimatedNumber value={todayPercentage} />%</>, label: "Today's progress" },
+    { icon: 'trendingUp', color: '#3b82f6', value: <><AnimatedNumber value={averageRate} />%</>, label: '30-day average' }
+  ]
+
   return (
     <div className="statistics">
-      <Card className="statistics-overview">
-        <h2 className="statistics-title">Overview</h2>
-        
-        <div className="statistics-grid">
-          <div className="stat-box">
-            <span className="stat-box__icon">📊</span>
-            <span className="stat-box__value">{totalHabits}</span>
-            <span className="stat-box__label">Total Habits</span>
-          </div>
-          
-          <div className="stat-box">
-            <span className="stat-box__icon">✅</span>
-            <span className="stat-box__value">{completedToday}/{totalHabits}</span>
-            <span className="stat-box__label">Completed Today</span>
-          </div>
-          
-          <div className="stat-box">
-            <span className="stat-box__icon">🎯</span>
-            <span className="stat-box__value">{completionPercentage}%</span>
-            <span className="stat-box__label">Today's Progress</span>
-          </div>
-          
-          <div className="stat-box">
-            <span className="stat-box__icon">📈</span>
-            <span className="stat-box__value">{avgCompletionRate}%</span>
-            <span className="stat-box__label">30-Day Average</span>
-          </div>
-        </div>
-        
+      <Card as="section" className="statistics-overview rise-in" aria-labelledby="stats-overview-title">
+        <h2 id="stats-overview-title" className="statistics-title">Overview</h2>
+
+        <dl className="statistics-grid">
+          {overview.map((stat, index) => (
+            <div key={stat.label} className="stat-box" style={{ '--i': index }}>
+              <dt className="stat-box__label">{stat.label}</dt>
+              <dd className="stat-box__value">
+                <span className="stat-box__icon icon-chip" style={{ '--chip-color': stat.color }}>
+                  <Icon name={stat.icon} size={24} />
+                </span>
+                <span>{stat.value}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+
         {mostConsistent && (
           <div className="most-consistent">
-            <h3>🌟 Most Consistent Habit</h3>
+            <h3 className="most-consistent__title">
+              <Icon name="star" size={18} filled className="most-consistent__star" />
+              Most consistent habit
+            </h3>
             <div className="most-consistent__habit">
-              <div 
+              <span
                 className="most-consistent__color"
-                style={{ backgroundColor: mostConsistent.color }}
+                style={{ backgroundColor: mostConsistent.habit.color }}
+                aria-hidden="true"
               />
-              <span className="most-consistent__name">{mostConsistent.name}</span>
-              <span className="most-consistent__rate">
-                {getCompletionRate(mostConsistent, 30)}% completion
-              </span>
+              <span className="most-consistent__name">{mostConsistent.habit.name}</span>
+              <span className="most-consistent__rate">{mostConsistent.rate}% completion</span>
             </div>
           </div>
         )}
       </Card>
-      
-      {habits.length > 0 && (
-        <Card className="individual-stats">
-          <h2 className="statistics-title">Habit Details</h2>
-          {habits.map(habit => (
-            <div key={habit.id} className="habit-detail">
+
+      <Card
+        as="section"
+        className="individual-stats rise-in"
+        style={{ '--i': 1 }}
+        aria-labelledby="stats-details-title"
+      >
+        <h2 id="stats-details-title" className="statistics-title">Habit details</h2>
+        <ul className="habit-details">
+          {rates.map(({ habit, rate }, index) => (
+            <li
+              key={habit.id}
+              className="habit-detail"
+              style={{ '--habit-color': habit.color, '--i': index }}
+            >
               <div className="habit-detail__header">
-                <div 
-                  className="habit-detail__color"
-                  style={{ backgroundColor: habit.color }}
-                />
+                <span className="habit-detail__color" aria-hidden="true" />
                 <h3 className="habit-detail__name">{habit.name}</h3>
               </div>
-              <StreakCounter habit={habit} />
+
+              <StreakCounter habit={habit} today={today} />
+
               <div className="habit-detail__rate">
-                <div className="progress-bar">
-                  <div 
-                    className="progress-bar__fill"
-                    style={{ 
-                      width: `${getCompletionRate(habit, 30)}%`,
-                      backgroundColor: habit.color
-                    }}
-                  />
+                <div
+                  className="progress-bar"
+                  role="progressbar"
+                  aria-label={`${habit.name}: completion over the last 30 days`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={rate}
+                >
+                  <div className="progress-bar__fill" style={{ transform: `scaleX(${rate / 100})` }} />
                 </div>
-                <span className="progress-text">
-                  {getCompletionRate(habit, 30)}% completed (last 30 days)
-                </span>
+                <p className="progress-text">
+                  <strong><AnimatedNumber value={rate} />%</strong> completed in the last 30 days
+                </p>
               </div>
-            </div>
+            </li>
           ))}
-        </Card>
-      )}
+        </ul>
+      </Card>
     </div>
   )
 }

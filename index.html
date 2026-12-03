@@ -2,8 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Track daily habits, keep your streaks alive and see your progress at a glance." />
+    <meta name="theme-color" content="#e4ebf5" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Apply the saved (or OS) theme before first paint so the page never flashes the wrong colours.
+         src/hooks/useTheme.js takes over once the app loads. -->
+    <script>
+      (function () {
+        var theme
+        try {
+          theme = localStorage.getItem('habitTracker_theme')
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        var root = document.documentElement
+        root.dataset.theme = theme
+        root.style.colorScheme = theme
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', theme === 'dark' ? '#262a37' : '#e4ebf5')
+      })()
+    </script>
+
+    <!-- Installable on phones: "Add to Home Screen" opens full-screen like a native app -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Habits" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/png" href="/icons/Habit-Tracker.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" href="/icons/Habit-Tracker.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    />
+
     <title>Habit Tracker</title>
   </head>
   <body>

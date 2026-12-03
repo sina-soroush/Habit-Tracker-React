@@ -1,103 +1,67 @@
-import { formatDateKey, isSameDayHelper, daysBetween } from './dateHelpers'
+import { differenceInCalendarDays, subDays, min as earliest } from 'date-fns'
+import { formatDateKey, parseDateKey } from './dateHelpers'
 
+/** Set of "yyyy-MM-dd" keys on which the habit was completed. */
+export const getCompletedKeys = (completions = []) =>
+  new Set(completions.filter((c) => c.completed).map((c) => c.date))
 
-export const calculateStreak = (completions) => {
-  if (!completions || completions.length === 0) return 0
-  
+export const isCompletedOn = (habit, dateKey) =>
+  habit.completions?.some((c) => c.date === dateKey && c.completed) ?? false
 
-  const sorted = [...completions]
-    .filter(c => c.completed)
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-  
-  if (sorted.length === 0) return 0
-  
-  const today = new Date()
-  const mostRecent = new Date(sorted[0].date)
-  
-  const daysDiff = daysBetween(today, mostRecent)
-  if (daysDiff > 1) return 0 // Streak broken
-  
+export const isCompletedToday = (habit, today = new Date()) =>
+  isCompletedOn(habit, formatDateKey(today))
+
+/**
+ * Consecutive completed days ending today. A streak is still alive while
+ * today is unchecked, so it counts back from yesterday in that case.
+ */
+export const calculateStreak = (completions, today = new Date()) => {
+  const done = getCompletedKeys(completions)
+  if (done.size === 0) return 0
+
+  let cursor = done.has(formatDateKey(today)) ? today : subDays(today, 1)
   let streak = 0
-  let checkDate = new Date(today)
-  
-  if (daysDiff === 1) {
-    checkDate.setDate(checkDate.getDate() - 1)
+  while (done.has(formatDateKey(cursor))) {
+    streak++
+    cursor = subDays(cursor, 1)
   }
-  
-  for (let completion of sorted) {
-    const compDate = new Date(completion.date)
-    if (isSameDayHelper(compDate, checkDate)) {
-      streak++
-      checkDate.setDate(checkDate.getDate() - 1)
-    } else {
-      break
-    }
-  }
-  
   return streak
 }
 
 export const calculateBestStreak = (completions) => {
-  if (!completions || completions.length === 0) return 0
-  
-  const sorted = [...completions]
-    .filter(c => c.completed)
-    .sort((a, b) => new Date(a.date) - new Date(b.date))
-  
-  let bestStreak = 0
-  let currentStreak = 0
-  let previousDate = null
-  
-  for (let completion of sorted) {
-    const currentDate = new Date(completion.date)
-    
-    if (previousDate === null) {
-      currentStreak = 1
-    } else {
-      const diff = daysBetween(currentDate, previousDate)
-      if (diff === 1) {
-        currentStreak++
-      } else {
-        currentStreak = 1
-      }
-    }
-    
-    bestStreak = Math.max(bestStreak, currentStreak)
-    previousDate = currentDate
+  const keys = [...getCompletedKeys(completions)].sort()
+
+  let best = 0
+  let run = 0
+  let previous = null
+  for (const key of keys) {
+    const date = parseDateKey(key)
+    run = previous && differenceInCalendarDays(date, previous) === 1 ? run + 1 : 1
+    best = Math.max(best, run)
+    previous = date
   }
-  
-  return bestStreak
+  return best
 }
 
-export const isCompletedToday = (habit) => {
-  if (!habit.completions) return false
-  
-  const today = formatDateKey(new Date())
-  const todayCompletion = habit.completions.find(c => c.date === today)
-  
-  return todayCompletion?.completed || false
-}
+export const getTotalCompletions = (habit) => getCompletedKeys(habit.completions).size
 
-export const getCompletionRate = (habit, days = 30) => {
-  if (!habit.completions || habit.completions.length === 0) return 0
-  
-  const today = new Date()
-  const startDate = new Date()
-  startDate.setDate(today.getDate() - days)
-  
-  const completedDays = habit.completions.filter(c => {
-    const compDate = new Date(c.date)
-    return c.completed && compDate >= startDate && compDate <= today
-  }).length
-  
-  return Math.round((completedDays / days) * 100)
-}
+/**
+ * Share of days completed over the last `days` days. The window starts no
+ * earlier than the habit itself (or its first check-in, if back-filled), so a
+ * habit created two days ago and done both days reads 100%, not 7%.
+ */
+export const getCompletionRate = (habit, days = 30, today = new Date()) => {
+  const done = getCompletedKeys(habit.completions)
+  if (done.size === 0) return 0
 
-export const getMonthCompletions = (habit, year, month) => {
-  if (!habit.completions) return []
-  
-  return habit.completions.filter(c => {
-    const date = new Date(c.date)
-    return date.getFullYear() === year && date.getMonth() === month
-  })
+  const starts = [...done].map(parseDateKey)
+  if (habit.createdAt) starts.push(new Date(habit.createdAt))
+  const age = differenceInCalendarDays(today, earliest(starts)) + 1
+  const window = Math.max(1, Math.min(days, age))
+
+  let count = 0
+  for (let i = 0; i < window; i++) {
+    if (done.has(formatDateKey(subDays(today, i)))) count++
+  }
+  return Math.round((count / window) * 100)
 }

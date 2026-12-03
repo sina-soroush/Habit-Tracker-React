@@ -1,25 +1,8 @@
 import './Input.css'
 
-function Input({ 
-  type = 'text', 
-  placeholder = '', 
-  value, 
-  onChange,
-  name,
-  required = false,
-  className = ''
-}) {
-  return (
-    <input
-      type={type}
-      name={name}
-      placeholder={placeholder}
-      value={value}
-      onChange={onChange}
-      required={required}
-      className={`input ${className}`}
-    />
-  )
+/** Text input; every prop (id, ref, maxLength, aria-*, …) goes to the <input>. */
+function Input({ type = 'text', className = '', ...rest }) {
+  return <input type={type} className={`input ${className}`} {...rest} />
 }
 
 export default Input

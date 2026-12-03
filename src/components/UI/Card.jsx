@@ -1,10 +1,11 @@
 import './Card.css'
 
-function Card({ children, className = '' }) {
+function Card({ children, className = '', as = 'div', ...rest }) {
+  const Tag = as
   return (
-    <div className={`card ${className}`}>
+    <Tag className={`card ${className}`} {...rest}>
       {children}
-    </div>
+    </Tag>
   )
 }
 

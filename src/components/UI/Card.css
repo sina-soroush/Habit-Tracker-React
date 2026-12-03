@@ -1,31 +1,15 @@
 .card {
-  background: var(--greyLight-1);
-  border-radius: 2rem;
-  box-shadow: var(--shadow);
-  padding: 2rem;
-  transition: all 0.3s ease;
-  width: 55rem;
-  margin-left: auto;
-  margin-right: auto;
+  width: 100%;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 2.4rem;
+  transition: box-shadow 300ms ease;
 }
 
-.card.card--hoverable:hover {
-  transform: translateY(-4px);
-  box-shadow: 0.4rem 0.4rem 0.8rem var(--greyLight-2), 
-              -0.2rem -0.2rem 0.8rem var(--white);
-}
-
-@media screen and (max-width: 768px) {
+@media (max-width: 768px) {
   .card {
-    width: 100%;
-    padding: 1.5rem;
-    border-radius: 1.5rem;
-  }
-}
-
-@media screen and (max-width: 480px) {
-  .card {
-    padding: 1.2rem;
-    border-radius: 1.2rem;
+    padding: 1.6rem;
+    border-radius: 1.8rem;
   }
 }

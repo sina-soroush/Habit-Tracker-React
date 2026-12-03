@@ -1,89 +1,126 @@
-:root {
-  --active-tab-color: #00a8b5;
-}
-
 .app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--greyLight-1);
-  position: relative;
 }
 
+/* Header ------------------------------------------------------------------ */
+/* Brand centred, theme toggle pinned to the right of the content column */
 .app-header {
-  padding: 2rem;
-  text-align: center;
-  position: relative;
-  z-index: 100;
-}
-
-.app-header h1 {
-  font-size: 3.6rem;
-  color: var(--primary);
-  font-weight: 600;
-  text-shadow: 0.2rem 0.2rem 0.4rem rgba(0, 0, 0, 0.1);
-}
-
-.app-main {
-  flex: 1;
-  padding: 2rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.4rem;
+  width: 100%;
   max-width: 120rem;
   margin: 0 auto;
-  width: 100%;
-  position: relative;
-  z-index: 100;
+  padding: calc(3.2rem + var(--safe-top)) calc(var(--gutter) + var(--safe-right)) 2.4rem
+    calc(var(--gutter) + var(--safe-left));
 }
 
-.content-area {
-  animation: fadeIn 0.5s ease;
+.app-header__brand {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  min-width: 0;
 }
 
-@keyframes fadeIn {
+.app-header .theme-toggle {
+  grid-column: 3;
+  justify-self: end;
+  animation: pop-in 500ms var(--ease-out) 200ms backwards;
+}
+
+.app-header__logo {
+  width: 4.8rem;
+  height: 4.8rem;
+  flex-shrink: 0;
+  animation: logo-in 700ms var(--ease-out) backwards;
+}
+
+.app-header__text {
+  animation: rise-in 600ms var(--ease-out) 80ms backwards;
+}
+
+@keyframes logo-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: scale(0.5) rotate(-20deg);
   }
-  to {
+  60% {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1.08) rotate(4deg);
   }
 }
 
-.empty-message {
-  text-align: center;
-  padding: 6rem 2rem;
-  font-size: 1.8rem;
-  color: var(--greyDark);
-  background: var(--greyLight-1);
-  border-radius: 2rem;
-  box-shadow: var(--inner-shadow);
+@media (hover: hover) and (pointer: fine) {
+  .app-header__logo {
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .app-header__brand:hover .app-header__logo {
+    transform: rotate(-8deg) scale(1.06);
+  }
 }
 
-@media screen and (max-width: 768px) {
+.app-header__title {
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--primary-strong);
+}
+
+.app-header__date {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Main -------------------------------------------------------------------- */
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: 0 calc(var(--gutter) + var(--safe-right)) 4.8rem calc(var(--gutter) + var(--safe-left));
+}
+
+/* Each tab fades in when it mounts; its cards then rise in one after another */
+.view {
+  animation: fade-in var(--dur-base) var(--ease-out);
+}
+
+@media (max-width: 768px) {
   .app-header {
-    padding: 1.5rem 1rem;
+    display: flex;
+    gap: 1.2rem;
+    padding-top: calc(2rem + var(--safe-top));
+    padding-bottom: 1.6rem;
   }
 
-  .app-header h1 {
+  .app-header__brand {
+    flex: 1;
+    gap: 1.2rem;
+  }
+
+  .app-header__logo {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .app-header__title {
     font-size: 2.4rem;
   }
 
+  .app-header__date {
+    font-size: 1.3rem;
+  }
+
+  /* Leave room for the fixed tab bar */
   .app-main {
-    padding: 1rem;
-  }
-
-  .empty-message {
-    padding: 4rem 1.5rem;
-    font-size: 1.5rem;
-  }
-}
-
-@media screen and (max-width: 480px) {
-  .app-header h1 {
-    font-size: 2rem;
-  }
-
-  .app-main {
-    padding: 0.5rem;
+    padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 2.4rem);
   }
 }

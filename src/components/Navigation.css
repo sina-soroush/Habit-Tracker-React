@@ -1,179 +1,192 @@
-.overlay {
-  height: 200vw;
-  width: 200vw;
-  border-radius: 50%;
-  background: var(--greyLight-1);
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 0;
-  transition: all 1s ease;
-}
-
-.overlay--active {
-  transform: translate(-50%, -50%) scale(1);
-  opacity: 1;
-}
-
+/* Desktop & tablet: the signature floating pill bar ------------------------ */
 .nav {
-  background: var(--greyLight-1);
-  padding: 2.2rem 4.5rem;
-  border-radius: 1.5rem;
-  box-shadow: var(--shadow);
   position: relative;
-  z-index: 1000;
-  margin-bottom: 3rem;
-  width: 50rem;
-  margin-left: auto;
-  margin-right: auto;
+  z-index: var(--z-nav);
+  width: min(52rem, 100% - 2 * var(--gutter));
+  margin: 0 auto 3.2rem;
+  padding: 1.6rem 2.4rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: rise-in 600ms var(--ease-out) 150ms backwards;
 }
 
 .tabs {
   display: flex;
   justify-content: space-around;
-  list-style-type: none;
-  gap: 1.5rem;
+  gap: 1.2rem;
+  list-style: none;
 }
 
 .tab {
-  padding: 1.3rem 2.3rem;
-  border-radius: 5.5rem;
-  text-align: center;
-  white-space: nowrap;
-  transition: all 0.3s ease;
-  overflow: hidden;
-  cursor: pointer;
-  position: relative;
-  flex: 0 1 auto;
-  max-width: 6rem;
+  display: flex;
+  align-items: center;
+  min-height: 4.8rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--tab-color) 12%, transparent);
   box-shadow: var(--shadow);
+  /* Tinted label, pulled toward the text colour so it stays readable */
+  color: color-mix(in srgb, var(--tab-color) 55%, var(--text));
+  white-space: nowrap;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-fast) ease;
 }
 
-.tab__is-active {
-  max-width: 30rem;
-  background: var(--greyLight-1);
+.tab:active {
+  transform: scale(0.96);
+}
+
+.tab--active {
+  background: var(--surface);
   box-shadow: var(--inner-shadow);
 }
 
-.tab__is-active .tab_name {
-  opacity: 1;
+.tab__icon-wrap {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-.tab_circle {
-  position: absolute;
-  height: 2rem;
-  width: 2rem;
-  border-radius: 50%;
-  border: 2px solid;
-  z-index: 10;
-  opacity: 0;
-  left: 3rem;
-  top: 50%;
-  transform: translateY(-50%) scale(0);
-  pointer-events: none;
-  transition: all 0.4s ease;
-}
-
-.tab__is-active .tab_circle {
-  animation: circleExpand 0.4s ease;
-}
-
-@keyframes circleExpand {
-  0% {
-    transform: translateY(-50%) scale(0);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-50%) scale(3);
-    opacity: 0;
-  }
-}
-
-.tab_icon {
-  width: 2rem;
-  height: 2rem;
-  margin-right: 0.5rem;
-  vertical-align: middle;
-  position: relative;
-  right: 0.3rem;
-  top: -0.1rem;
+.tab__icon {
+  width: 2.4rem;
+  height: 2.4rem;
   object-fit: contain;
 }
 
-.tab_name {
-  font-family: 'Poppins', sans-serif;
-  font-size: 1.5rem;
-  font-weight: 500;
-  position: relative;
-  transition: all 0.3s ease;
-  top: 0.1rem;
-  opacity: 0;
+/* The icon hops when its tab becomes active */
+.tab--active .tab__icon {
+  animation: tab-hop 480ms var(--ease-out);
 }
 
-.tab__is-active .tab_name {
+@keyframes tab-hop {
+  0% {
+    transform: scale(0.8);
+  }
+  45% {
+    transform: scale(1.18) translateY(-0.2rem) rotate(-6deg);
+  }
+  75% {
+    transform: scale(0.96) rotate(2deg);
+  }
+}
+
+/* The label slides open on the active tab only */
+.tab__label {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 0;
+  opacity: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  transition:
+    max-width var(--dur-base) var(--ease-out),
+    opacity var(--dur-fast) ease,
+    margin var(--dur-base) var(--ease-out);
+}
+
+.tab--active .tab__label {
+  max-width: 12rem;
+  margin-left: 0.8rem;
   opacity: 1;
 }
 
-@media screen and (max-width: 768px) {
-  .nav {
-    padding: 1.5rem 1rem;
-    width: 100%;
-    max-width: calc(100% - 2rem);
-    margin: 0 auto 2rem;
-  }
-
-  .tabs {
-    gap: 0.8rem;
-    flex-wrap: wrap;
-  }
-
-  .tab {
-    padding: 1rem 1.2rem;
-    flex: 0 1 auto;
-    max-width: 5rem;
-  }
-
-  .tab__is-active {
-    max-width: 14rem;
-  }
-
-  .tab_icon {
-    width: 1.8rem;
-    height: 1.8rem;
-  }
-
-  .tab_name {
-    font-size: 1.3rem;
+@media (hover: hover) and (pointer: fine) {
+  .tab:not(.tab--active):hover {
+    box-shadow: var(--shadow-lg);
   }
 }
 
-@media screen and (max-width: 480px) {
+/* Phones: fixed bottom tab bar within thumb reach -------------------------- */
+@media (max-width: 768px) {
+  :root {
+    --tabbar-h: 7rem;
+  }
+
   .nav {
-    padding: 1rem 0.8rem;
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    margin: 0;
+    padding: 0.6rem calc(0.8rem + var(--safe-right)) calc(0.6rem + var(--safe-bottom))
+      calc(0.8rem + var(--safe-left));
+    border-radius: 2rem 2rem 0 0;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px);
+    backdrop-filter: saturate(1.4) blur(16px);
+    box-shadow: 0 -0.4rem 2rem color-mix(in srgb, var(--shadow-dark) 80%, transparent);
+    animation: tabbar-in 600ms var(--ease-drawer) 150ms backwards;
+  }
+
+  @keyframes tabbar-in {
+    from {
+      transform: translateY(100%);
+    }
   }
 
   .tabs {
-    gap: 0.5rem;
+    gap: 0.4rem;
+  }
+
+  .tabs__item {
+    flex: 1;
+    min-width: 0;
   }
 
   .tab {
-    padding: 0.8rem 1rem;
-    max-width: 4.5rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    width: 100%;
+    min-height: 5.8rem;
+    padding: 0.4rem 0.2rem;
+    border-radius: var(--radius-md);
+    background: none;
+    box-shadow: none;
+    color: var(--text-muted);
   }
 
-  .tab__is-active {
-    max-width: 11rem;
+  .tab:active {
+    transform: none;
   }
 
-  .tab_icon {
-    width: 1.6rem;
-    height: 1.6rem;
+  .tab--active {
+    color: var(--text);
   }
 
-  .tab_name {
+  .tab__icon-wrap {
+    width: 5.6rem;
+    height: 3.2rem;
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease,
+      transform var(--dur-press) var(--ease-out);
+  }
+
+  .tab:active .tab__icon-wrap {
+    transform: scale(0.9);
+  }
+
+  .tab--active .tab__icon-wrap {
+    background: color-mix(in srgb, var(--tab-color) 18%, transparent);
+    box-shadow: var(--inner-shadow);
+  }
+
+  .tab__label,
+  .tab--active .tab__label {
+    max-width: 100%;
+    margin: 0;
+    opacity: 1;
     font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    transition: none;
+  }
+
+  .tab--active .tab__label {
+    font-weight: 600;
   }
 }

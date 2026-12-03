@@ -48,7 +48,7 @@ export const importHabits = (file) => {
       try {
         const habits = JSON.parse(e.target.result)
         resolve(habits)
-      } catch (error) {
+      } catch {
         reject(new Error('Invalid JSON file'))
       }
     }

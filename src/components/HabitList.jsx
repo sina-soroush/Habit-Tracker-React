@@ -1,32 +1,37 @@
+import { useState } from 'react'
 import HabitItem from './HabitItem'
+import EmptyState from './EmptyState'
 import './HabitList.css'
 
-function HabitList({ habits, onToggle, onDelete }) {
+function HabitList({ habits, today, onToggle, onDelete, onAdd }) {
+  // Habits shown on first render rise in one after another; ones added later
+  // animate straight away instead of waiting for their place in the queue.
+  const [initialIds] = useState(() => new Set(habits.map(habit => habit.id)))
+
   if (habits.length === 0) {
     return (
-      <div className="habit-list--empty">
-        <div className="empty-state">
-          <span className="empty-state__icon">📝</span>
-          <h3 className="empty-state__title">No habits yet</h3>
-          <p className="empty-state__text">
-            Start building better habits by creating your first one!
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        icon="clipboard"
+        title="No habits yet"
+        text="Start building better habits by creating your first one."
+        actionLabel="Create your first habit"
+        onAction={onAdd}
+      />
     )
   }
 
   return (
-    <div className="habit-list">
-      {habits.map(habit => (
-        <HabitItem
+    <ul className="habit-list">
+      {habits.map((habit, index) => (
+        <li
           key={habit.id}
-          habit={habit}
-          onToggle={onToggle}
-          onDelete={onDelete}
-        />
+          className="habit-list__item rise-in"
+          style={{ '--i': initialIds.has(habit.id) ? index + 1 : 0 }}
+        >
+          <HabitItem habit={habit} today={today} onToggle={onToggle} onDelete={onDelete} />
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 

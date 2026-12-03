@@ -1,43 +1,299 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
+/* ==========================================================================
+   Design tokens
+   Text colours are measured against --surface: --text 7.9:1, --text-muted
+   4.8:1, --primary-strong 5:1 (WCAG AA). --text-subtle is only for
+   placeholders and large decorative glyphs.
+   ========================================================================== */
 :root {
+  color-scheme: light;
 
+  /* Brand */
   --primary-light: #8abdff;
   --primary: #6d5dfc;
   --primary-dark: #5b0eeb;
-  --white: #FFFFFF;
-  --greyLight-1: #E4EBF5;
-  --greyLight-2: #c8d0e7;
-  --greyLight-3: #bec8e4;
-  --greyDark: #9baacf;
-  
-  --shadow: 0.3rem 0.3rem 0.6rem var(--greyLight-2), 
-            -0.2rem -0.2rem 0.5rem var(--white);
-  --inner-shadow: inset 0.2rem 0.2rem 0.5rem var(--greyLight-2), 
-                  inset -0.2rem -0.2rem 0.5rem var(--white);
+  --primary-strong: #5847e8;
+  --on-primary: #ffffff;
+
+  /* Neumorphic surface and its two light sources */
+  --surface: #e4ebf5;
+  --surface-raised: #ebf1f9;
+  --shadow-dark: #c8d0e7;
+  --shadow-light: #ffffff;
+  --track: #cfd7ea;
+  --divider: #cfd7ea;
+
+  /* Text */
+  --text: #3d4468;
+  --text-muted: #5b6588;
+  --text-subtle: #7a84a6;
+  --danger: #c62f3c;
+
+  /* Inverse surface for snackbars (11:1 text, 5.9:1 action) */
+  --inverse-surface: #2f3550;
+  --on-inverse: #f2f4fb;
+  --inverse-primary: #b4abff;
+
+  --shadow: 0.3rem 0.3rem 0.6rem var(--shadow-dark),
+    -0.2rem -0.2rem 0.5rem var(--shadow-light);
+  --shadow-lg: 0.6rem 0.6rem 1.6rem var(--shadow-dark),
+    -0.4rem -0.4rem 1.2rem var(--shadow-light);
+  --inner-shadow: inset 0.2rem 0.2rem 0.5rem var(--shadow-dark),
+    inset -0.2rem -0.2rem 0.5rem var(--shadow-light);
+
+  /* Motion: strong ease-out curves feel instant; nothing UI-level exceeds 300ms */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+
+  /* Shape */
+  --radius-sm: 1rem;
+  --radius-md: 1.4rem;
+  --radius-lg: 2rem;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --tap: 4.4rem; /* minimum touch target (Apple HIG 44pt) */
+  --tabbar-h: 6.4rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --gutter: 2.4rem;
+
+  --z-nav: 50;
+  --z-fab: 60;
+  --z-toast: 70;
+
+  --font: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-* {
+/* Dark theme: set on <html data-theme="dark"> from the OS setting or the
+   header toggle (see src/hooks/useTheme.js and the inline script in index.html). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --primary-strong: #a79dff;
+  --surface: #262a37;
+  --surface-raised: #2c3140;
+  --shadow-dark: #1a1d27;
+  --shadow-light: #323748;
+  --track: #1d2029;
+  --divider: #353a4c;
+
+  --text: #e8eaf6;
+  --text-muted: #a9b1cf;
+  --text-subtle: #7f88a8;
+  --danger: #ff7b86;
+
+  --inverse-surface: #e8eaf6;
+  --on-inverse: #262a37;
+  --inverse-primary: #5847e8;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 1.6rem;
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
 html {
-  font-size: 62.5%; /* 1rem = 10px */
-  overflow-y: scroll;
+  font-size: 62.5%; /* 1rem = 10px, still scales with the user's font setting */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+/* Touch screens: stop the page scrolling behind an open sheet */
+@media (hover: none) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }
 
 body {
-  font-family: 'Poppins', sans-serif;
-  background: var(--greyLight-1);
-  color: var(--greyDark);
+  font-family: var(--font);
   font-size: 1.6rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
   min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+label,
+summary {
+  touch-action: manipulation; /* no double-tap-zoom delay on taps */
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img,
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 0.3rem solid var(--primary);
+  outline-offset: 0.3rem;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Round tinted badge behind an icon. Set --chip-color; the glyph is mixed
+   toward the text colour so it keeps its contrast in both themes. */
+.icon-chip {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--chip-size, 4.4rem);
+  height: var(--chip-size, 4.4rem);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--chip-color, var(--primary)) 16%, transparent);
+  color: color-mix(in srgb, var(--chip-color, var(--primary)) 72%, var(--text));
+}
+
+/* ==========================================================================
+   Motion
+   Shared entrance keyframes. Lists stagger by setting --i (0, 1, 2…) on each
+   item; delays are capped so long lists never make anyone wait.
+   ========================================================================== */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.6rem) scale(0.985);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A small overshoot when something gets selected or checked */
+@keyframes dot-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+}
+
+/* Progress fills grow from empty; the inline scaleX() is the end value */
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.rise-in {
+  /* backwards, not both: once finished, :active/:hover transforms work again */
+  animation: rise-in 520ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 60ms);
+}
+
+/* Theme switch ------------------------------------------------------------- */
+/* View Transitions: the new theme is revealed by a growing circle (clip-path set in JS) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Browsers without View Transitions: a quick colour cross-fade instead */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color 350ms ease,
+    border-color 350ms ease,
+    color 350ms ease,
+    fill 350ms ease,
+    box-shadow 350ms ease !important;
+}
+
+/* Reduced motion: keep state changes, drop movement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,47 +1,57 @@
+/* Three compact columns at every width, instead of three stacked boxes */
 .streak-counter {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .streak-stat {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
-  padding: 2rem;
-  border-radius: 1.5rem;
-  background: var(--greyLight-1);
-  box-shadow: var(--inner-shadow);
-  transition: all 0.3s ease;
-}
-
-.streak-stat:hover {
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding: 1.4rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
   box-shadow: var(--shadow);
-  transform: translateY(-3px);
+  text-align: center;
 }
 
 .streak-stat__value {
-  font-size: 4rem;
+  font-size: 2.8rem;
   font-weight: 700;
-  color: var(--primary);
-  line-height: 1;
-  margin-bottom: 0.5rem;
+  line-height: 1.1;
+  color: var(--primary-strong);
 }
 
 .streak-stat__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
   font-size: 1.2rem;
-  color: var(--greyDark);
-  text-align: center;
-  margin-bottom: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-muted);
 }
 
 .streak-stat__icon {
-  font-size: 2.5rem;
+  flex-shrink: 0;
+  color: color-mix(in srgb, var(--chip-color) 72%, var(--text));
 }
 
-@media screen and (max-width: 768px) {
+@media (max-width: 768px) {
   .streak-counter {
-    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .streak-stat {
+    padding: 1.2rem 0.4rem;
+  }
+
+  .streak-stat__value {
+    font-size: 2.4rem;
   }
 }

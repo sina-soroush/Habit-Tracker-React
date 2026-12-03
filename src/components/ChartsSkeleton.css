@@ -1,0 +1,56 @@
+/* Mirrors .progress-charts so nothing jumps when the real charts arrive */
+.charts-skeleton {
+  display: grid;
+  gap: 2.4rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .charts-skeleton {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    max-width: 110rem;
+  }
+}
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--track) 0%,
+    color-mix(in srgb, var(--track) 40%, var(--surface)) 50%,
+    var(--track) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skeleton--title {
+  width: 40%;
+  height: 2.4rem;
+}
+
+.skeleton--hero {
+  width: 50%;
+  height: 6.4rem;
+  margin-top: 1.6rem;
+}
+
+.skeleton--line {
+  height: 1.2rem;
+  margin-top: 1.6rem;
+}
+
+.skeleton--plot {
+  height: 26rem;
+  margin-top: 1.6rem;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

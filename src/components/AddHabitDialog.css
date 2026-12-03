@@ -1,0 +1,319 @@
+/* Dialog shell ------------------------------------------------------------- */
+.sheet {
+  width: min(52rem, 100% - 3.2rem);
+  max-width: none;
+  max-height: calc(100dvh - 3.2rem);
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 2.4rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2.4rem 6.4rem rgba(18, 22, 36, 0.3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  /* Enter / exit. allow-discrete lets the closing state animate before display:none;
+     browsers without it simply skip the animation. */
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 240ms var(--ease-out);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+
+.sheet:not([open]) {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.sheet::backdrop {
+  background: rgba(18, 22, 36, 0.45);
+  opacity: 1;
+  transition: opacity 200ms ease;
+  transition:
+    opacity 200ms ease,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.sheet:not([open])::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.sheet__body {
+  padding: 2.4rem;
+}
+
+.sheet__handle {
+  display: none;
+}
+
+.sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin: -0.8rem -0.8rem 1.6rem 0;
+}
+
+.sheet__title {
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--primary-strong);
+}
+
+.sheet__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.2rem;
+  margin-top: 2.8rem;
+}
+
+/* Fields ------------------------------------------------------------------- */
+.field {
+  min-width: 0;
+  margin: 0 0 2rem;
+  padding: 0;
+  border: none;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 0.8rem;
+  padding: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field__optional {
+  font-weight: 400;
+}
+
+.field__error {
+  margin-top: 0.8rem;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.input[aria-invalid='true'] {
+  box-shadow:
+    var(--inner-shadow),
+    0 0 0 0.2rem var(--danger);
+  animation: shake 360ms var(--ease-out);
+}
+
+.field__error {
+  animation: rise-in 240ms var(--ease-out);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-0.6rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.6rem);
+  }
+}
+
+/* Each time the sheet opens, its contents settle in one after another.
+   Form children: 1 handle, 2 header, 3–6 fields, 7 actions. */
+.sheet[open] .sheet__body > :nth-child(n + 2) {
+  animation: rise-in 420ms var(--ease-out) backwards;
+}
+
+.sheet[open] .sheet__body > :nth-child(3) {
+  animation-delay: 40ms;
+}
+
+.sheet[open] .sheet__body > :nth-child(4) {
+  animation-delay: 80ms;
+}
+
+.sheet[open] .sheet__body > :nth-child(5) {
+  animation-delay: 120ms;
+}
+
+.sheet[open] .sheet__body > :nth-child(6) {
+  animation-delay: 160ms;
+}
+
+.sheet[open] .sheet__body > :nth-child(7) {
+  animation-delay: 200ms;
+}
+
+/* Colour swatches: native radios, so arrow keys work */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 4.8rem;
+  height: 4.8rem;
+  cursor: pointer;
+}
+
+.swatch__dot {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: var(--shadow);
+  color: #fff;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-fast) ease;
+}
+
+.swatch__dot .icon {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.swatch:active .swatch__dot {
+  transform: scale(0.92);
+}
+
+.swatch input:checked + .swatch__dot {
+  box-shadow:
+    0 0 0 0.3rem var(--surface),
+    0 0 0 0.5rem var(--swatch);
+  animation: dot-pop 320ms var(--ease-out);
+}
+
+.swatch input:checked + .swatch__dot .icon {
+  opacity: 1;
+  transform: none;
+}
+
+.swatch input:focus-visible + .swatch__dot,
+.segmented__option input:focus-visible + .segmented__label {
+  outline: 0.3rem solid var(--primary);
+  outline-offset: 0.4rem;
+}
+
+/* Segmented control */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--inner-shadow);
+}
+
+.segmented__option {
+  cursor: pointer;
+}
+
+.segmented__label {
+  display: grid;
+  place-items: center;
+  min-height: 4.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition:
+    background-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.segmented__option input:checked + .segmented__label {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+
+/* Phones: bottom sheet --------------------------------------------------- */
+@media (max-width: 640px) {
+  .sheet {
+    width: 100%;
+    max-height: calc(100dvh - var(--safe-top) - 2.4rem);
+    margin: auto 0 0;
+    border-radius: 2.4rem 2.4rem 0 0;
+    transition: transform 320ms var(--ease-drawer);
+    transition:
+      transform 320ms var(--ease-drawer),
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+
+  .sheet:not([open]) {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+
+  .sheet__body {
+    padding: 0.8rem 1.6rem calc(1.6rem + var(--safe-bottom));
+  }
+
+  .sheet__handle {
+    display: block;
+    width: 4rem;
+    height: 0.5rem;
+    margin: 0 auto 1.2rem;
+    border-radius: var(--radius-pill);
+    background: var(--track);
+  }
+
+  .sheet__title {
+    font-size: 2rem;
+  }
+
+  .sheet__actions {
+    flex-direction: column-reverse;
+    gap: 1rem;
+    margin-top: 2.4rem;
+  }
+
+  .sheet__actions .button {
+    width: 100%;
+  }
+
+  .swatches {
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+}

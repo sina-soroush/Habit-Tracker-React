@@ -1,191 +1,274 @@
 .habit-item {
-  animation: fadeIn 0.3s ease;
+  --habit-fill: color-mix(in srgb, var(--habit-color) 75%, #000);
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 300ms var(--ease-out),
+    box-shadow 300ms ease;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+/* The accent bar grows to full height once today is checked off */
+.habit-item::before {
+  transition: inset 400ms var(--ease-out);
 }
 
-.habit-item__header {
+.habit-item.habit-item--done::before {
+  inset-block: 1rem;
+}
+
+/* Colour accent along the left edge identifies the habit at a glance */
+.habit-item::before {
+  content: '';
+  position: absolute;
+  inset: 2rem auto 2rem 0;
+  width: 0.5rem;
+  border-radius: 0 0.4rem 0.4rem 0;
+  background: var(--habit-color);
+}
+
+/* Header row: name + the big "done today" button -------------------------- */
+.habit-item__main {
   display: flex;
-  align-items: flex-start;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--greyLight-2);
-}
-
-.habit-item__color {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 1rem;
-  box-shadow: var(--shadow);
-  flex-shrink: 0;
+  align-items: center;
+  gap: 1.6rem;
 }
 
 .habit-item__info {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
 }
 
 .habit-item__name {
-  font-size: 1.8rem;
+  font-size: 1.9rem;
   font-weight: 600;
-  color: var(--greyDark);
-  margin-bottom: 0.5rem;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  hyphens: auto;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .habit-item__description {
-  font-size: 1.2rem;
-  color: var(--greyLight-3);
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  hyphens: auto;
-  line-height: 1.5;
-  margin: 0;
+  margin-top: 0.2rem;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
-.habit-item__body {
+.check-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text-subtle);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.check-button:active {
+  transform: scale(0.92);
+}
+
+.check-button[aria-pressed='true'] {
+  background: var(--habit-fill);
+  color: #fff;
+  box-shadow:
+    inset 0.2rem 0.2rem 0.6rem rgba(0, 0, 0, 0.18),
+    inset -0.2rem -0.2rem 0.6rem rgba(255, 255, 255, 0.18),
+    0 0.4rem 1.2rem color-mix(in srgb, var(--habit-color) 45%, transparent);
+}
+
+/* Check-off moment: the button pops and the tick draws itself */
+.check-button--celebrate {
+  animation: check-pop 360ms var(--ease-out);
+}
+
+.check-button--celebrate .icon path {
+  stroke-dasharray: 24;
+  animation: check-draw 300ms var(--ease-out) both;
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Last 7 days: tap any day to back-fill it ------------------------------- */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--divider);
+  list-style: none;
+}
+
+.week-day {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.2rem 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.week-day__name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.week-day__dot {
+  display: grid;
+  place-items: center;
+  /* The button spans the whole column (tap area); the circle keeps a small gap */
+  width: calc(100% - 0.4rem);
+  max-width: 3.8rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: var(--inner-shadow);
+  font-size: 1.3rem;
+  font-weight: 600;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.week-day:active .week-day__dot {
+  transform: scale(0.88);
+}
+
+.week-day--done .week-day__dot {
+  background: var(--habit-fill);
+  color: #fff;
+  box-shadow: 0 0.2rem 0.6rem color-mix(in srgb, var(--habit-color) 40%, transparent);
+  animation: dot-pop 320ms var(--ease-out);
+}
+
+.week-day--today .week-day__name {
+  color: var(--text);
+}
+
+.week-day--today .week-day__dot {
+  outline: 0.2rem solid var(--habit-color);
+  outline-offset: 0.2rem;
+}
+
+/* Footer: streak + delete --------------------------------------------------- */
+.habit-item__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-top: 1.2rem;
 }
 
 .habit-item__streak {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 1rem;
-  border-radius: 1rem;
-  background: var(--greyLight-1);
-  box-shadow: var(--inner-shadow);
-  min-width: 8rem;
+  gap: 0.8rem;
+  font-size: 1.4rem;
+  color: var(--text-muted);
 }
 
-.streak-number {
-  font-size: 3rem;
+.habit-item__streak img {
+  width: 2.4rem;
+  height: 2.4rem;
+  transform-origin: 50% 90%;
+}
+
+/* The flame flickers to life when today is checked off */
+.habit-item--done .habit-item__streak img {
+  animation: flame 700ms var(--ease-out);
+}
+
+@keyframes flame {
+  0% {
+    transform: scale(0.6) rotate(-12deg);
+  }
+  40% {
+    transform: scale(1.25) rotate(8deg);
+  }
+  70% {
+    transform: scale(0.95) rotate(-4deg);
+  }
+}
+
+.habit-item__streak strong {
+  color: var(--text);
   font-weight: 700;
-  color: var(--primary);
-  line-height: 1;
-}
-
-.streak-label {
-  font-size: 1.1rem;
-  color: var(--greyDark);
-  margin-top: 0.3rem;
-}
-
-.streak-emoji {
-  font-size: 2rem;
-  margin-top: 0.5rem;
-}
-
-.habit-item__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  align-items: flex-end;
 }
 
 .habit-item__delete {
-  background: var(--greyLight-1);
-  border: none;
-  font-size: 1.4rem;
-  cursor: pointer;
-  padding: 0.8rem 1.5rem;
-  border-radius: 1rem;
-  transition: all 0.3s ease;
-  color: var(--greyDark);
-  box-shadow: var(--shadow);
-  font-weight: 500;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 9.2rem;
+  margin-right: -0.8rem;
+  color: var(--text-subtle);
 }
 
-@media screen and (max-width: 768px) {
-  .habit-item__header {
-    gap: 1rem;
+.habit-item__delete:active:not(:disabled) {
+  color: var(--danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .habit-item:hover {
+    transform: translateY(-0.3rem);
+    box-shadow:
+      0.8rem 0.8rem 2rem var(--shadow-dark),
+      -0.5rem -0.5rem 1.4rem var(--shadow-light);
   }
 
-  .habit-item__color {
-    width: 2.5rem;
-    height: 2.5rem;
+  .habit-item__delete:hover:not(:disabled) {
+    color: var(--danger);
   }
 
-  .habit-item__name {
-    font-size: 1.6rem;
+  .check-button:not([aria-pressed='true']):hover {
+    color: var(--habit-fill);
   }
 
-  .habit-item__description {
-    font-size: 1.1rem;
+  .week-day:hover .week-day__dot {
+    box-shadow: var(--shadow);
   }
 
-  .habit-item__body {
-    flex-direction: column;
-    gap: 1.5rem;
-    align-items: stretch;
-  }
-
-  .habit-item__streak {
-    width: 100%;
-  }
-
-  .habit-item__actions {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-  }
-
-  .habit-item__delete {
-    width: auto;
-    min-width: 8rem;
+  .week-day--done:hover .week-day__dot {
+    box-shadow: 0 0.2rem 0.6rem color-mix(in srgb, var(--habit-color) 40%, transparent);
   }
 }
 
-@media screen and (max-width: 480px) {
-  .habit-item__header {
-    gap: 0.8rem;
-    padding-bottom: 1rem;
-  }
-
-  .habit-item__color {
-    width: 2rem;
-    height: 2rem;
+@media (max-width: 768px) {
+  .habit-item::before {
+    inset-block: 1.6rem;
   }
 
   .habit-item__name {
-    font-size: 1.4rem;
+    font-size: 1.7rem;
   }
 
-  .habit-item__description {
-    font-size: 1rem;
-  }
-
-  .streak-number {
-    font-size: 2.5rem;
-  }
-
-  .streak-label {
-    font-size: 1rem;
-  }
-
-  .habit-item__delete {
-    font-size: 1.2rem;
-    padding: 0.7rem 1.2rem;
+  .week-strip {
+    margin-top: 1.4rem;
+    padding-top: 1.2rem;
   }
 }

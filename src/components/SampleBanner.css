@@ -1,0 +1,61 @@
+.sample-banner {
+  --chip-color: #8b5cf6;
+  --chip-size: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  max-width: 64rem;
+  margin: 0 auto 2.4rem;
+  padding: 1.2rem 1.2rem 1.2rem 1.6rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--inner-shadow);
+  animation: rise-in 520ms var(--ease-out) 300ms backwards;
+}
+
+.sample-banner__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.sample-banner__text strong {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sample-banner__action {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .sample-banner {
+    gap: 1rem;
+    margin-bottom: 1.6rem;
+    padding: 1rem 1rem 1rem 1.2rem;
+  }
+
+  .sample-banner__text {
+    font-size: 1.3rem;
+  }
+
+  .sample-banner__text strong {
+    font-size: 1.4rem;
+  }
+
+  .sample-banner__action {
+    padding-inline: 1.4rem;
+  }
+}
+
+/* Narrow phones: drop the icon so the text has room */
+@media (max-width: 400px) {
+  .sample-banner__icon {
+    display: none;
+  }
+}

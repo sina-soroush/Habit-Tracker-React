@@ -1,56 +1,42 @@
-import { 
-  format, 
-  startOfMonth, 
-  endOfMonth, 
-  startOfWeek, 
-  endOfWeek, 
-  addDays, 
-  isSameDay,
-  isToday,
-  differenceInDays
+import {
+  format,
+  parseISO,
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  addDays,
+  subDays,
 } from 'date-fns'
 
-export const formatDateKey = (date) => {
-  return format(date, 'yyyy-MM-dd')
-}
+/** Storage key for a calendar day, in local time: "2026-12-03". */
+export const formatDateKey = (date) => format(date, 'yyyy-MM-dd')
 
-export const formatDisplayDate = (date) => {
-  return format(date, 'MMM dd, yyyy')
-}
+/**
+ * Parse a "yyyy-MM-dd" key as local midnight.
+ * `new Date('2026-12-03')` would parse as UTC midnight, which is the previous
+ * day anywhere west of Greenwich and silently broke streaks there.
+ */
+export const parseDateKey = (key) => parseISO(key)
 
-export const isSameDayHelper = (date1, date2) => {
-  return isSameDay(date1, date2)
-}
+export const formatDisplayDate = (date) => format(date, 'MMM d, yyyy')
 
-export const isTodayHelper = (date) => {
-  return isToday(date)
-}
+export const formatLongDate = (date) => format(date, 'EEEE, MMMM d')
 
+export const getMonthName = (date) => format(date, 'MMMM yyyy')
+
+/** The `count` days ending on `end`, oldest first. */
+export const getLastNDays = (count, end = new Date()) =>
+  Array.from({ length: count }, (_, i) => subDays(end, count - 1 - i))
+
+/** Every day shown on a month grid, padded to whole weeks (Sunday first). */
 export const generateCalendarDays = (year, month) => {
-  const firstDay = startOfMonth(new Date(year, month))
-  const lastDay = endOfMonth(new Date(year, month))
-  const startDate = startOfWeek(firstDay)
-  const endDate = endOfWeek(lastDay)
-  
+  const startDate = startOfWeek(startOfMonth(new Date(year, month)))
+  const endDate = endOfWeek(endOfMonth(new Date(year, month)))
+
   const days = []
-  let currentDay = startDate
-  
-  while (currentDay <= endDate) {
-    days.push(new Date(currentDay))
-    currentDay = addDays(currentDay, 1)
+  for (let day = startDate; day <= endDate; day = addDays(day, 1)) {
+    days.push(day)
   }
-  
   return days
-}
-
-export const getDayName = (date) => {
-  return format(date, 'EEEE')
-}
-
-
-export const getMonthName = (date) => {
-  return format(date, 'MMMM yyyy')
-}
-export const daysBetween = (date1, date2) => {
-  return differenceInDays(date1, date2)
 }

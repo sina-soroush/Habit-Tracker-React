@@ -1,74 +1,116 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { addMonths, format, isAfter, isSameMonth, startOfMonth } from 'date-fns'
 import Card from './UI/Card'
 import Button from './UI/Button'
 import CalendarDay from './CalendarDay'
-import { generateCalendarDays, getMonthName } from '../utils/dateHelpers'
+import DayDetails from './DayDetails'
+import useSwipe from '../hooks/useSwipe'
+import { formatDateKey, generateCalendarDays, getMonthName, parseDateKey } from '../utils/dateHelpers'
+import { getCompletedKeys } from '../utils/habitHelpers'
 import './CalendarView.css'
 
-function CalendarView({ habits }) {
-  const [currentDate, setCurrentDate] = useState(new Date())
-  
-  const year = currentDate.getFullYear()
-  const month = currentDate.getMonth()
-  const calendarDays = generateCalendarDays(year, month)
-  
-  const goToPreviousMonth = () => {
-    setCurrentDate(new Date(year, month - 1))
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+function CalendarView({ habits, today, onToggle }) {
+  const [viewMonth, setViewMonth] = useState(() => startOfMonth(today))
+  const [selectedKey, setSelectedKey] = useState(() => formatDateKey(today))
+  const [direction, setDirection] = useState(0)
+
+  const todayKey = formatDateKey(today)
+  const days = generateCalendarDays(viewMonth.getFullYear(), viewMonth.getMonth())
+  const isViewingToday = isSameMonth(viewMonth, today) && selectedKey === todayKey
+
+  const completedByHabit = useMemo(
+    () => habits.map(habit => ({ habit, done: getCompletedKeys(habit.completions) })),
+    [habits]
+  )
+
+  const changeMonth = (delta) => {
+    setDirection(delta)
+    setViewMonth(month => addMonths(month, delta))
   }
-  
-  const goToNextMonth = () => {
-    setCurrentDate(new Date(year, month + 1))
-  }
-  
+
   const goToToday = () => {
-    setCurrentDate(new Date())
+    setDirection(viewMonth > today ? -1 : 1)
+    setViewMonth(startOfMonth(today))
+    setSelectedKey(todayKey)
   }
-  
-  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-  
+
+  const selectDay = (date) => {
+    if (!isSameMonth(date, viewMonth)) changeMonth(date < viewMonth ? -1 : 1)
+    setSelectedKey(formatDateKey(date))
+  }
+
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: () => changeMonth(1),
+    onSwipeRight: () => changeMonth(-1)
+  })
+
   return (
-    <Card className="calendar-view">
-      <div className="calendar-header">
-        <h2 className="calendar-title">{getMonthName(currentDate)}</h2>
-        <div className="calendar-nav">
-          <Button onClick={goToPreviousMonth}>←</Button>
-          <Button onClick={goToToday}>Today</Button>
-          <Button onClick={goToNextMonth}>→</Button>
-        </div>
-      </div>
-      
-      <div className="calendar-grid">
-        {weekDays.map(day => (
-          <div key={day} className="calendar-weekday">
-            {day}
+    <div className="calendar-layout">
+      <Card className="calendar-card rise-in">
+        <div className="calendar-header">
+          <h2 className="calendar-title" aria-live="polite">
+            <span className="calendar-title__long">{getMonthName(viewMonth)}</span>
+            {/* Only one of these is displayed at a time, so only one is announced */}
+            <span className="calendar-title__short">{format(viewMonth, 'MMM yyyy')}</span>
+          </h2>
+          <div className="calendar-nav">
+            <Button variant="ghost" icon="chevronLeft" iconOnly onClick={() => changeMonth(-1)}>
+              Previous month
+            </Button>
+            <Button variant="secondary" onClick={goToToday} disabled={isViewingToday}>
+              Today
+            </Button>
+            <Button variant="ghost" icon="chevronRight" iconOnly onClick={() => changeMonth(1)}>
+              Next month
+            </Button>
           </div>
-        ))}
-        
-        {calendarDays.map((date, index) => (
-          <CalendarDay
-            key={index}
-            date={date}
-            currentMonth={month}
-            habitCompletions={habits}
-          />
-        ))}
-      </div>
-      
-      <div className="calendar-legend">
-        <h4>Your Habits:</h4>
-        <div className="calendar-legend__items">
-          {habits.map(habit => (
-            <div key={habit.id} className="calendar-legend__item">
-              <div 
-                className="calendar-legend__dot"
-                style={{ backgroundColor: habit.color }}
-              />
-              <span>{habit.name}</span>
-            </div>
-          ))}
         </div>
-      </div>
-    </Card>
+
+        <div className="calendar-weekdays" aria-hidden="true">
+          {WEEKDAYS.map(day => <span key={day}>{day}</span>)}
+        </div>
+
+        <div
+          key={formatDateKey(viewMonth)}
+          className="calendar-grid"
+          style={{ '--direction': direction }}
+          {...swipeHandlers}
+        >
+          {days.map((date, index) => {
+            const key = formatDateKey(date)
+            const completedHabits = completedByHabit
+              .filter(({ done }) => done.has(key))
+              .map(({ habit }) => habit)
+
+            return (
+              <CalendarDay
+                key={key}
+                date={date}
+                wave={Math.floor(index / 7) + (index % 7)}
+                isCurrentMonth={isSameMonth(date, viewMonth)}
+                isToday={key === todayKey}
+                isSelected={key === selectedKey}
+                isFuture={isAfter(date, today)}
+                completedHabits={completedHabits}
+                totalHabits={habits.length}
+                onSelect={selectDay}
+              />
+            )
+          })}
+        </div>
+
+        <p className="calendar-hint">Swipe left or right to change month</p>
+      </Card>
+
+      <DayDetails
+        date={parseDateKey(selectedKey)}
+        isToday={selectedKey === todayKey}
+        habits={habits}
+        onToggle={onToggle}
+      />
+    </div>
   )
 }
 

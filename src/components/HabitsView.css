@@ -1,0 +1,137 @@
+.habits-view {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.today-summary {
+  margin-bottom: 2.4rem;
+}
+
+.today-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-bottom: 1.6rem;
+}
+
+.today-summary__title {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.today-summary__count {
+  font-size: 1.5rem;
+  color: var(--text-muted);
+}
+
+.today-summary__count strong {
+  color: var(--primary-strong);
+  font-weight: 700;
+}
+
+.today-summary__track {
+  height: 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--track);
+  box-shadow: var(--inner-shadow);
+  overflow: hidden;
+}
+
+.today-summary__fill {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary));
+  transform-origin: left;
+  transition: transform 500ms var(--ease-out);
+  animation: fill-in 900ms var(--ease-out) 250ms backwards;
+  overflow: hidden;
+}
+
+/* Everything done: a light sweeps across the full bar */
+.today-summary--complete .today-summary__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: shine 1.4s var(--ease-in-out) 400ms 2;
+}
+
+@keyframes shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.today-summary--complete .today-summary__title {
+  animation: pop-in 420ms var(--ease-out);
+}
+
+.today-summary__title {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.today-summary__party {
+  color: color-mix(in srgb, #ec4899 72%, var(--text));
+  transform-origin: 15% 85%;
+  animation: party-pop 700ms var(--ease-out) 150ms backwards;
+}
+
+@keyframes party-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2) rotate(10deg);
+  }
+}
+
+.today-summary__add {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .today-summary {
+    margin-bottom: 1.6rem;
+  }
+
+  .today-summary__row {
+    margin-bottom: 1.2rem;
+  }
+
+  .today-summary__title {
+    font-size: 1.8rem;
+  }
+}
+
+/* Narrow phones: the button collapses to a round "+" (its aria-label names it) */
+@media (max-width: 400px) {
+  .today-summary__add {
+    width: 5.2rem;
+    min-height: 5.2rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .today-summary__add .icon {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .today-summary__add-label {
+    display: none;
+  }
+}

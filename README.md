@@ -8,13 +8,17 @@ A beautiful and intuitive habit tracking application built with React and Vite. 
 
 ## ✨ Features
 
-- 📊 **Visual Progress Tracking** - Track your habits with interactive charts and statistics
-- 📅 **Calendar View** - See your habit completion history at a glance
-- 🎨 **Customizable Habits** - Assign colors and personalize each habit
+- 📱 **Mobile-first & touch friendly** - Bottom tab bar, large tap targets, bottom-sheet forms and swipe gestures
+- ✅ **One-tap check-off** - Mark today done, or tap any of the last 7 days to fill in a day you missed
+- 📅 **Interactive Calendar** - Tap any past day to see and edit what you completed; swipe between months
 - 🔥 **Streak Counter** - Monitor your current and best streaks
-- 📈 **Analytics Dashboard** - View completion rates and performance metrics
+- 📈 **Analytics Dashboard** - Weekly trend, 30-day completion rates and performance metrics
+- ↩️ **Undo** - Deleted a habit by mistake? Undo it from the snackbar
+- 🌙 **Dark mode** - Follows your system setting, or switch it yourself with the sun/moon button (your choice is remembered)
+- 📲 **Installable** - Add it to your home screen and it opens full-screen like a native app
+- 🧪 **Sample data on first visit** - Five example habits with two months of history, so every view has something to show; one tap on "Start fresh" clears them
 - 💾 **Local Storage** - All data saved locally in your browser
-- 🎯 **Beautiful UI** - Modern neumorphic design with smooth animations
+- 🎯 **Beautiful UI** - Neumorphic design with smooth animations throughout (turned off automatically if your system asks for reduced motion)
 
 ## 🔗 Preview
 
@@ -69,13 +73,13 @@ npm run dev
 
 ### Habit Management
 - Create custom habits with unique colors
-- Mark habits as complete/incomplete
-- Delete habits you no longer need
+- Mark habits as complete/incomplete for today or any of the last 7 days
+- Delete habits you no longer need, with undo
 
 ### Progress Visualization
-- **Weekly Progress Chart** - Line chart showing daily completion trends
-- **Habit Comparison** - Bar chart comparing completion rates across habits
-- **Today's Completion** - Doughnut chart showing current day progress
+- **Today** - Your completion percentage and what's still left to do
+- **Last 7 Days** - Line chart of habits completed per day, with a table view
+- **30-day Completion** - Every habit's completion rate, ranked
 
 ### Statistics
 - Total habit count
@@ -84,16 +88,18 @@ npm run dev
 - Most consistent habit highlighting
 
 ### Calendar View
-- Monthly calendar display
-- Visual indicators for completed habits
-- Color-coded habit tracking
+- Monthly calendar; each day is shaded by how much you completed
+- Color-coded dots for the habits done that day
+- Tap a day to check habits off for it; swipe or use the arrows to change month
 
-## 📱 Responsive Design
+## 📱 Mobile & Accessibility
 
-The application is fully responsive and works seamlessly on:
-- Desktop computers
-- Tablets
-- Mobile devices
+The app is designed for phones first and scales up to tablets and desktops:
+- Bottom tab bar within thumb reach on phones, the floating pill bar on larger screens
+- Every control is at least 44×44px, with press feedback and haptics on supported phones
+- Safe-area aware (notches and home indicators), no zoom-on-focus on iOS
+- Text meets WCAG AA contrast in light and dark mode; full keyboard and screen-reader support
+- Respects "reduce motion" settings
 
 ## 💾 Data Storage
 

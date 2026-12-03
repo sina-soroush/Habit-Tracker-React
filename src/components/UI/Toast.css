@@ -1,0 +1,79 @@
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(2.4rem + var(--safe-bottom));
+  z-index: var(--z-toast);
+  width: min(48rem, 100% - 2 * var(--gutter));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 5.6rem;
+  padding: 0.6rem 0.6rem 0.6rem 2rem;
+  border-radius: var(--radius-md);
+  background: var(--inverse-surface);
+  color: var(--on-inverse);
+  box-shadow: 0 1.2rem 3.2rem rgba(18, 22, 36, 0.28);
+  font-size: 1.5rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(calc(100% + 2.4rem));
+  /* Exit is quicker than entry so dismissal feels immediate */
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 160ms ease;
+}
+
+.toast--open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition:
+    transform 300ms var(--ease-drawer),
+    opacity 200ms ease;
+}
+
+.toast__message {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast__action {
+  flex-shrink: 0;
+  min-height: var(--tap);
+  padding: 0 1.6rem;
+  border-radius: var(--radius-sm);
+  color: var(--inverse-primary);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 1.4rem;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease;
+}
+
+.toast__action:active {
+  transform: scale(0.96);
+  background: color-mix(in srgb, var(--inverse-primary) 18%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toast__action:hover {
+    background: color-mix(in srgb, var(--inverse-primary) 14%, transparent);
+  }
+}
+
+/* Phones: sit just above the bottom tab bar */
+@media (max-width: 768px) {
+  .toast-region {
+    bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 1.2rem);
+  }
+}

@@ -1,0 +1,106 @@
+.day-details__header {
+  animation: day-swap 320ms var(--ease-out);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-bottom: 1.6rem;
+}
+
+.day-details__title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.day-details__count {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+}
+
+.day-details__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  list-style: none;
+}
+
+.day-details__list > li {
+  animation: day-swap 360ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 35ms);
+}
+
+@keyframes day-swap {
+  from {
+    opacity: 0;
+    transform: translateX(1.2rem);
+  }
+}
+
+/* Whole row is the toggle: a big, forgiving touch target */
+.day-habit {
+  --habit-fill: color-mix(in srgb, var(--habit-color) 75%, #000);
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  min-height: 5.2rem;
+  padding: 0.8rem 1rem 0.8rem 1.4rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-fast) ease;
+}
+
+.day-habit:active {
+  transform: scale(0.98);
+  box-shadow: var(--inner-shadow);
+}
+
+.day-habit__color {
+  flex-shrink: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--habit-color);
+}
+
+.day-habit__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.day-habit__check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  box-shadow: var(--inner-shadow);
+  color: transparent;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.day-habit[aria-pressed='true'] .day-habit__check {
+  background: var(--habit-fill);
+  color: #fff;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .day-habit:not([aria-pressed='true']):hover .day-habit__check {
+    color: var(--text-subtle);
+  }
+}
