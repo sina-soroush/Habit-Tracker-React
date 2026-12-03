@@ -1,16 +1,9 @@
+/* Overview spans the full width on the first row, Habit details sits below it */
 .statistics {
   display: grid;
   gap: 2.4rem;
-  max-width: 64rem;
+  max-width: 120rem;
   margin: 0 auto;
-}
-
-@media (min-width: 1024px) {
-  .statistics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    max-width: 120rem;
-  }
 }
 
 .statistics-title {
@@ -21,12 +14,18 @@
   color: var(--primary-strong);
 }
 
-/* Overview: always a 2 × 2 grid, which fits even a 320px phone */
+/* Overview: a 2 × 2 grid on phones, all four stats in one row from tablets up */
 .statistics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.6rem;
   margin-bottom: 2.4rem;
+}
+
+@media (min-width: 769px) {
+  .statistics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* Label is first in the DOM (dt before dd) but shown under the value */
@@ -148,9 +147,10 @@
 }
 
 /* Per-habit details -------------------------------------------------------- */
+/* One column on phones; on wider screens the cards fill the full-width row */
 .habit-details {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
   gap: 2rem;
   list-style: none;
 }
