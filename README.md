@@ -25,13 +25,13 @@ A beautiful and intuitive habit tracking application built with React and Vite. 
 You can view the live version of this project here:  
 👉 https://habit-tracker-react-azure.vercel.app/
 
-<img width="1920" height="1080" alt="Habit-Tracker-App" src="https://github.com/user-attachments/assets/5cfd6773-9270-492d-b1d6-ae6d2af42703" />
+<img width="1920" height="1080" alt="Habit Tracker: Habits, Calendar, Statistics and Charts views" src="docs/preview.png" />
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js (v16 or higher)
+- Node.js 20.19+ or 22.12+ (required by Vite 7)
 - npm or yarn
 
 ### Installation
@@ -82,10 +82,9 @@ npm run dev
 - **30-day Completion** - Every habit's completion rate, ranked
 
 ### Statistics
-- Total habit count
-- Daily completion tracking
-- 30-day average completion rate
-- Most consistent habit highlighting
+- **Overview** - Total habits, done today, today's progress and 30-day average, shown in one row on larger screens
+- **Most consistent habit** - The habit with the best 30-day completion rate, highlighted
+- **Habit details** - For every habit: current streak, best streak, total days completed and a 30-day completion bar, laid out in a grid that fills wide screens
 
 ### Calendar View
 - Monthly calendar; each day is shaded by how much you completed
